@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="brass-stag">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#071A14" />
+  <title>A.R.E.A. III — Order of the Brass Stag</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="mode-altar">
+
+  <!-- =========================================================
+       9-NODE ELDER SIGIL PATTERN LOCK (Mobile & Optional Seal)
+       ========================================================= -->
+  <div id="sigil-lock-overlay" class="sigil-lock-overlay hidden" aria-hidden="true">
+    <div class="sigil-lock-card">
+      <div class="sigil-brand">
+        <svg viewBox="0 0 64 64" class="sigil-stag-icon" aria-hidden="true">
+          <path d="M32 54 L26 38 L22 30 L32 34 L42 30 L38 38 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M24 31 L14 20 L18 12 M14 20 L10 18 M16 15 L22 14" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M40 31 L50 20 L46 12 M50 20 L54 18 M48 15 L42 14" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="32" cy="18" r="3" fill="currentColor"/>
+        </svg>
+        <h2>ORDER OF THE BRASS STAG</h2>
+        <p class="sigil-subtitle">Trace the 9-Node Elder Sigil to unseal A.R.E.A. III</p>
+      </div>
+      <div class="sigil-grid-wrap" id="sigil-grid-wrap">
+        <svg id="sigil-lines" class="sigil-lines" viewBox="0 0 300 300"></svg>
+        <div class="sigil-grid" id="sigil-grid">
+          <button type="button" class="sigil-node" data-node="0" aria-label="Node 1"><span>ᚠ</span></button>
+          <button type="button" class="sigil-node" data-node="1" aria-label="Node 2"><span>ᚢ</span></button>
+          <button type="button" class="sigil-node" data-node="2" aria-label="Node 3"><span>ᚦ</span></button>
+          <button type="button" class="sigil-node" data-node="3" aria-label="Node 4"><span>ᚨ</span></button>
+          <button type="button" class="sigil-node" data-node="4" aria-label="Node 5"><span>ᚱ</span></button>
+          <button type="button" class="sigil-node" data-node="5" aria-label="Node 6"><span>ᚲ</span></button>
+          <button type="button" class="sigil-node" data-node="6" aria-label="Node 7"><span>ᚷ</span></button>
+          <button type="button" class="sigil-node" data-node="7" aria-label="Node 8"><span>ᚹ</span></button>
+          <button type="button" class="sigil-node" data-node="8" aria-label="Node 9"><span>ᚺ</span></button>
+        </div>
+      </div>
+      <p id="sigil-status" class="sigil-status">Default seal: Top-Left → Center → Bottom-Right (0-4-8) or drag any 3+ nodes to set.</p>
+      <div class="sigil-actions">
+        <button type="button" class="btn btn-brass btn-sm" id="btn-sigil-reset">Reset Pattern</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-sigil-bypass">Bypass (Shift Lead Override)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       DEVICE 1: META RAY-BAN DISPLAY GLASSES HUD (?mode=hud)
+       600x600 Pure #000000 Transparent OLED
+       ========================================================= -->
+  <div id="glasses-hud-root" class="glasses-hud-root hidden" role="application" aria-label="Meta Ray-Ban Display HUD">
+    <canvas id="hud-rune-canvas" width="600" height="600" class="hud-rune-canvas"></canvas>
+
+    <!-- Top Brass Stag + 7 Live Station Pips -->
+    <div class="hud-top">
+      <div class="hud-stag-emblem" title="Order of the Brass Stag">
+        <svg viewBox="0 0 80 44" class="hud-stag-svg">
+          <path d="M40 38 L34 26 L28 20 L40 24 L52 20 L46 26 Z" fill="none" stroke="#D4AF37" stroke-width="2"/>
+          <path d="M30 21 L18 12 L22 5 M18 12 L10 10 M20 8 L28 9" fill="none" stroke="#D4AF37" stroke-width="1.8"/>
+          <path d="M50 21 L62 12 L58 5 M62 12 L70 10 M60 8 L52 9" fill="none" stroke="#D4AF37" stroke-width="1.8"/>
+          <circle cx="40" cy="11" r="2.5" fill="#10B981"/>
+        </svg>
+      </div>
+      <div class="hud-pips" id="hud-station-pips"></div>
+    </div>
+
+    <!-- Left Rim: Time, 12.5h Countdown, Raven Alert -->
+    <div class="hud-rim-left">
+      <div class="hud-clock" id="hud-clock">00:00</div>
+      <div class="hud-countdown-label">WATCH REM</div>
+      <div class="hud-countdown" id="hud-countdown">12:30:00</div>
+      <div class="hud-raven-alert" id="hud-raven-alert">🪶 SEND THE RAVEN</div>
+    </div>
+
+    <!-- Center: Compass Needle & Animated Vector Entity Stage -->
+    <div class="hud-center">
+      <div class="hud-compass-ring">
+        <div class="hud-compass-needle" id="hud-compass-needle"></div>
+        <div class="hud-entity-stage" id="hud-entity-stage"></div>
+      </div>
+      <div class="hud-selected-station" id="hud-selected-station">
+        <span class="hud-st-code">I92</span>
+        <span class="hud-st-state">CLEAR GATE</span>
+      </div>
+      <div class="hud-selected-detail" id="hud-selected-detail">0 / 6.00 t • 0 DT</div>
+    </div>
+
+    <!-- Right Rim: Sanity % & Distortion Stage -->
+    <div class="hud-rim-right">
+      <div class="hud-sanity-label">SANITY</div>
+      <div class="hud-sanity-val" id="hud-sanity-val">100%</div>
+      <div class="hud-sanity-stage" id="hud-sanity-stage">STAGE I</div>
+      <div class="hud-audio-state" id="hud-audio-state">🔇 WHISPERS OFF</div>
+    </div>
+
+    <!-- Quick-Summon Wheel (Arrow Up) -->
+    <div class="hud-summon-wheel hidden" id="hud-summon-wheel">
+      <div class="hud-wheel-title">QUICK-SUMMON (▲)</div>
+      <div class="hud-wheel-items">
+        <button type="button" data-summon="entity" class="hud-wheel-btn active">ENTITY</button>
+        <button type="button" data-summon="rift" class="hud-wheel-btn">RIFT</button>
+        <button type="button" data-summon="artifact" class="hud-wheel-btn">ARTIFACT</button>
+      </div>
+      <div class="hud-wheel-hint">◀/▶ Cycle • Enter Confirm • ▼ Close</div>
+    </div>
+
+    <!-- Bottom: Astronomical Lunar Cycle Dial -->
+    <div class="hud-bottom">
+      <div class="hud-lunar-dial" id="hud-lunar-dial">
+        <span class="hud-lunar-phase-icon" id="hud-lunar-icon">◐</span>
+        <span class="hud-lunar-text" id="hud-lunar-text">WAXING • 54%</span>
+      </div>
+      <div class="hud-controls-hint">◀/▶ Station • Enter Banish/Ward • ▲ Summon • ▼ Audio/Exit</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN APPLICATION SHELL (LAPTOP ALTAR & MOBILE GRIMOIRE)
+       ========================================================= -->
+  <div id="app-shell" class="app-shell">
+
+    <!-- TOP COMMAND BAR -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-brand">
+        <div class="brand-crest" id="brand-crest">
+          <svg viewBox="0 0 48 48" class="brand-stag-svg">
+            <path d="M24 40 L19 28 L15 22 L24 26 L33 22 L29 28 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M17 23 L9 14 L12 7 M9 14 L5 12 M11 10 L17 9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M31 23 L39 14 L36 7 M39 14 L43 12 M37 10 L31 9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="24" cy="12" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="app-title" id="app-title">A.R.E.A. III — Order of the Brass Stag</h1>
+          <div class="app-subtitle" id="app-subtitle">Shift Lead: Michael McCarty • Watch: <span id="header-rotation-status">Loading rotation...</span></div>
+        </div>
+      </div>
+
+      <div class="topbar-metrics">
+        <div class="metric-pill">
+          <span class="metric-label" id="lbl-tonnage">TONNAGE</span>
+          <span class="metric-val" id="hdr-tonnage">0.00 / 91.00</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label" id="lbl-watch">WATCH</span>
+          <span class="metric-val" id="hdr-watch-timer">12:30:00</span>
+        </div>
+        <div class="metric-pill lore-only">
+          <span class="metric-label">SANITY</span>
+          <span class="metric-val" id="hdr-sanity">100%</span>
+        </div>
+        <div class="metric-pill lore-only">
+          <span class="metric-label">RANK</span>
+          <span class="metric-val" id="hdr-rank">R1</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm btn-emerald lore-only" id="btn-hdr-raven" title="Log Hourly Production Tally">🪶 Send Raven</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-mode-toggle" title="Switch between Laptop War Room and Mobile Grimoire">📱 Mobile View</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-open-hud" title="Open Meta Ray-Ban 600x600 HUD">🕶 HUD</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-lock-sigil" title="Seal App with 9-Node Pattern Lock">🔒 Lock</button>
+        <button type="button" class="btn btn-sm btn-stealth" id="btn-stealth-toggle" title="Instant Corporate MES Mode (ESC)">ESC: Stealth</button>
+      </div>
+    </header>
+
+    <!-- =======================================================
+         LAPTOP COMMAND ALTAR (6-TAB WIDESCREEN WAR ROOM)
+         ======================================================= -->
+    <div id="laptop-shell" class="laptop-shell">
+      <nav class="main-nav" id="laptop-nav" aria-label="Command Altar Navigation">
+        <button type="button" class="nav-tab active" data-tab="war-table">
+          <span class="lore-label">1. The War Table</span>
+          <span class="corp-label hidden">1. Live Floor Status</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="records">
+          <span class="lore-label">2. Record Keeping &amp; Reports</span>
+          <span class="corp-label hidden">2. MES Excel &amp; Passdown</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="analytics">
+          <span class="lore-label">3. Analytics &amp; Archive</span>
+          <span class="corp-label hidden">3. Analytics &amp; Shift Log</span>
+        </button>
+        <button type="button" class="nav-tab lore-only" data-tab="trophies">4. Trophy Hall &amp; Service Record</button>
+        <button type="button" class="nav-tab lore-only" data-tab="lore">5. Lore Vault, Bestiary &amp; Rituals</button>
+        <button type="button" class="nav-tab lore-only" data-tab="sanctuary">6. Sanctuary Altar</button>
+      </nav>
+
+      <main class="workspace" id="laptop-workspace">
+
+        <!-- TAB 1: THE WAR TABLE -->
+        <section id="tab-war-table" class="tab-panel active">
+          <div class="war-table-grid">
+            <!-- Left: Color-coded 7-station floor map -->
+            <div class="panel map-panel">
+              <div class="panel-header">
+                <h2 class="lore-label">7-Beacon Area 3 Floor Sanctum</h2>
+                <h2 class="corp-label hidden">Area 3 Line Map (7 Stations)</h2>
+                <div class="panel-tools">
+                  <button type="button" class="btn btn-xs btn-ghost" id="btn-toggle-drag-map">Unlock Drag Layout</button>
+                  <button type="button" class="btn btn-xs btn-ghost" id="btn-reset-map">Reset Coords</button>
+                </div>
+              </div>
+              <div class="floor-map" id="floor-map"></div>
+              <div class="map-legend">
+                <span class="leg-item"><i class="dot dot-emerald"></i> Active / Clear</span>
+                <span class="leg-item"><i class="dot dot-amber"></i> Warning / Slow</span>
+                <span class="leg-item"><i class="dot dot-crimson"></i> Down / Active Pin</span>
+                <span class="leg-item"><i class="dot dot-brass"></i> BEMA Hub (Excl. from Conv. DT)</span>
+              </div>
+            </div>
+
+            <!-- Right Top: Live Glasses HUD Mirror -->
+            <div class="panel hud-mirror-panel lore-only">
+              <div class="panel-header">
+                <h2>Glasses HUD Mirror (600×600 Live)</h2>
+                <button type="button" class="btn btn-xs btn-brass" id="btn-launch-hud-tab">Pop Out ?mode=hud</button>
+              </div>
+              <div class="hud-mirror-wrap" id="hud-mirror-wrap">
+                <div class="hud-mirror-content">
+                  <div class="mirror-row">
+                    <span id="mirror-station-code" class="mirror-badge">I92</span>
+                    <span id="mirror-station-state" class="mirror-state">CLEAR GATE</span>
+                    <span id="mirror-lunar">◐ Waxing</span>
+                  </div>
+                  <div class="mirror-bars" id="mirror-pips"></div>
+                  <div class="mirror-actions">
+                    <button type="button" class="btn btn-xs btn-ghost" id="btn-mirror-prev">◀ Prev</button>
+                    <button type="button" class="btn btn-xs btn-emerald" id="btn-mirror-banish">Enter: Banish/Ward</button>
+                    <button type="button" class="btn btn-xs btn-ghost" id="btn-mirror-next">Next ▶</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Bottom: Color-coded 6-Line Speed & Tonnage Scoreboard -->
+            <div class="panel scoreboard-panel">
+              <div class="panel-header">
+                <h2 class="lore-label">6-Line Flow &amp; Tonnage Scoreboard</h2>
+                <h2 class="corp-label hidden">Converting Line Output (91.00t Target)</h2>
+                <div class="panel-tools">
+                  <button type="button" class="btn btn-xs btn-emerald" id="btn-add-raven-tally">🪶 Send the Raven (+XP)</button>
+                </div>
+              </div>
+              <div class="scoreboard-table-wrap">
+                <table class="data-table" id="war-scoreboard-table">
+                  <thead>
+                    <tr>
+                      <th>Line</th>
+                      <th>Status</th>
+                      <th>Target (t)</th>
+                      <th>Actual (t)</th>
+                      <th>%</th>
+                      <th>Speed</th>
+                      <th>DT (m)</th>
+                      <th>Quick Adjust</th>
+                    </tr>
+                  </thead>
+                  <tbody id="war-scoreboard-body"></tbody>
+                  <tfoot>
+                    <tr class="total-row">
+                      <td colspan="2">TOTAL (6 Converting Lines)</td>
+                      <td>91.00</td>
+                      <td id="sb-total-actual">0.00</td>
+                      <td id="sb-total-pct">0%</td>
+                      <td id="sb-avg-speed">0</td>
+                      <td id="sb-total-dt">0</td>
+                      <td><button type="button" class="btn btn-xs btn-brass" id="btn-end-shift-archive">Finalize Shift</button></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Persistent Bottom Strip: Alerts / Checklists / Incident Logging -->
+          <div class="bottom-strip" id="war-bottom-strip">
+            <div class="strip-block">
+              <span class="strip-label">ACTIVE ALERTS</span>
+              <span class="strip-val" id="strip-alerts">All gates steady.</span>
+            </div>
+            <div class="strip-block">
+              <span class="strip-label">CHECKLISTS</span>
+              <span class="strip-val" id="strip-checklists">0 / 12 Paper Checklists Sealed</span>
+            </div>
+            <div class="strip-block strip-actions">
+              <select id="quick-incident-line" class="input-sm">
+                <option value="I92">I92</option>
+                <option value="R99">R99</option>
+                <option value="R98">R98</option>
+                <option value="P91">P91</option>
+                <option value="R93">R93</option>
+                <option value="R94">R94</option>
+                <option value="BEMA">BEMA (Hub)</option>
+              </select>
+              <select id="quick-incident-preset" class="input-sm"></select>
+              <input type="number" id="quick-incident-mins" class="input-sm input-num" value="15" min="1" max="750" title="Downtime minutes" />
+              <button type="button" class="btn btn-sm btn-crimson" id="btn-quick-log-incident">Log Incident</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: RECORD KEEPING & REPORTS -->
+        <section id="tab-records" class="tab-panel">
+          <div class="records-grid">
+            <!-- Breakdowns & Live Timers -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Breakdowns &amp; Downtime Ledger</h2>
+                <span class="badge badge-brass" id="ledger-dt-badge">0 mins logged</span>
+              </div>
+              <div class="inline-form">
+                <select id="rec-line" class="input-sm">
+                  <option value="I92">I92</option>
+                  <option value="R99">R99</option>
+                  <option value="R98">R98</option>
+                  <option value="P91">P91</option>
+                  <option value="R93">R93</option>
+                  <option value="R94">R94</option>
+                  <option value="BEMA">BEMA (Excluded from Conv DT)</option>
+                </select>
+                <input type="text" id="rec-reason" class="input-sm grow" placeholder="Breakdown reason / fault code..." />
+                <input type="number" id="rec-mins" class="input-sm input-num" value="15" min="1" />
+                <button type="button" class="btn btn-sm btn-crimson" id="btn-add-breakdown">Add</button>
+              </div>
+              <div class="ledger-list" id="laptop-ledger-list"></div>
+            </div>
+
+            <!-- Short Passdown Report (100% Lore-Free) -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Short Passdown Report (Lore-Free)</h2>
+                <div class="panel-tools">
+                  <button type="button" class="btn btn-xs btn-emerald" id="btn-copy-passdown">Copy Text</button>
+                  <button type="button" class="btn btn-xs btn-ghost" id="btn-toggle-qr">QR Bridge</button>
+                </div>
+              </div>
+              <textarea id="passdown-textarea" class="code-textarea" rows="10" readonly></textarea>
+              <div id="passdown-qr-box" class="qr-box hidden">
+                <canvas id="passdown-qr-canvas" width="180" height="180"></canvas>
+                <p class="muted-note">Offline SVG/Matrix transfer preview • Copy text or use State Code Sync on Mobile Tab 6.</p>
+              </div>
+            </div>
+
+            <!-- Scriptorium Notes -->
+            <div class="panel full-span">
+              <div class="panel-header">
+                <h2 class="lore-label">Scriptorium Notes (General • Maintenance • Safety)</h2>
+                <h2 class="corp-label hidden">Shift Notes &amp; Escalations</h2>
+              </div>
+              <div class="notes-three-col">
+                <div>
+                  <label class="field-label">General Shift Notes</label>
+                  <textarea id="note-general" class="text-area" rows="4" placeholder="Crew notes, changeovers, staffing..."></textarea>
+                </div>
+                <div>
+                  <label class="field-label">Maintenance / Work Orders</label>
+                  <textarea id="note-maintenance" class="text-area" rows="4" placeholder="WO#, bearing temps, splicer alignment..."></textarea>
+                </div>
+                <div>
+                  <label class="field-label">Safety &amp; Housekeeping</label>
+                  <textarea id="note-safety" class="text-area" rows="4" placeholder="Guards, LOTO, aisle clearance..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Corporate Excel (42G9 CONV REPORT) -->
+            <div class="panel full-span">
+              <div class="panel-header">
+                <h2>Corporate Excel — 42G9 CONV REPORT</h2>
+                <div class="panel-tools">
+                  <button type="button" class="btn btn-xs btn-brass" id="btn-copy-tsv">Ctrl+V TSV Copy (Excel)</button>
+                  <button type="button" class="btn btn-xs btn-emerald" id="btn-download-csv">Download .CSV</button>
+                </div>
+              </div>
+              <div class="scoreboard-table-wrap">
+                <table class="data-table excel-table" id="excel-report-table">
+                  <thead>
+                    <tr>
+                      <th>Line</th>
+                      <th>Shift</th>
+                      <th>Target</th>
+                      <th>Achieved</th>
+                      <th>OEE%</th>
+                      <th>DT Mins</th>
+                      <th>Avg Speed</th>
+                      <th>Product Code</th>
+                      <th>Description</th>
+                      <th>Breakdowns</th>
+                    </tr>
+                  </thead>
+                  <tbody id="excel-report-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: ANALYTICS & ARCHIVE -->
+        <section id="tab-analytics" class="tab-panel">
+          <div class="analytics-grid">
+            <div class="panel full-span">
+              <div class="panel-header">
+                <h2>Hall of Records Plaques</h2>
+                <span class="muted-note">Persisted in browser localStorage</span>
+              </div>
+              <div class="plaques-grid" id="hall-of-records-plaques"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header"><h2>Line Tonnage vs. Target (SVG Chart)</h2></div>
+              <div id="chart-tonnage-svg" class="svg-chart-wrap"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header"><h2>Downtime Distribution by Line (SVG Chart)</h2></div>
+              <div id="chart-dt-svg" class="svg-chart-wrap"></div>
+            </div>
+
+            <div class="panel full-span">
+              <div class="panel-header">
+                <h2>Searchable Shift Archive</h2>
+                <input type="search" id="archive-search" class="input-sm" placeholder="Filter by date, shift, notes..." />
+              </div>
+              <div id="shift-archive-list" class="archive-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: TROPHY HALL & SERVICE RECORD (LAPTOP EXCLUSIVE) -->
+        <section id="tab-trophies" class="tab-panel lore-only">
+          <div class="trophy-grid">
+            <!-- Evolving Brass Stag + MacCarthy Crest + Rank Progress -->
+            <div class="panel crest-panel">
+              <div class="panel-header">
+                <h2>Order Standing &amp; MacCarthy Coat of Arms</h2>
+                <button type="button" class="btn btn-xs btn-brass" id="btn-copy-service-record">Copy Clean Service Record for Boss Review</button>
+              </div>
+              <div class="crest-showcase">
+                <div class="evolving-stag-box" id="evolving-stag-box"></div>
+                <div class="rank-info">
+                  <div class="rank-badge" id="trophy-rank-badge">RANK 1</div>
+                  <h3 id="trophy-rank-title">Initiate of the Brass Gate</h3>
+                  <div class="xp-bar-wrap">
+                    <div class="xp-bar-fill" id="trophy-xp-fill" style="width: 0%"></div>
+                  </div>
+                  <div class="xp-meta"><span id="trophy-xp-text">0 XP</span> • Next Rank @ <span id="trophy-xp-next">500 XP</span></div>
+                  <div class="crest-mottos">
+                    <p><strong>MacCarthy / McCarty Motto:</strong> <em>“Forti et Fideli Nihil Difficile”</em></p>
+                    <p><strong>War Cry:</strong> <em>“Lamh Laidir Abu”</em> (The Strong Hand to Victory)</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 26 Ranks Ledger -->
+            <div class="panel">
+              <div class="panel-header"><h2>The 26 Ranks of the Order (to 150,000 XP)</h2></div>
+              <div class="ranks-scroll" id="ranks-list-container"></div>
+            </div>
+
+            <!-- 20 Warhammer 40K Battle Honors & Purity Seals (4x5 grid) -->
+            <div class="panel full-span">
+              <div class="panel-header">
+                <h2>20 Battle Honors &amp; Purity Seals (4×5 Matrix)</h2>
+                <span class="badge badge-emerald" id="honors-earned-count">0 / 20 Sealed</span>
+              </div>
+              <div class="honors-grid-4x5" id="honors-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: LORE VAULT, BESTIARY & RITUALS (LAPTOP EXCLUSIVE) -->
+        <section id="tab-lore" class="tab-panel lore-only">
+          <div class="lore-subtabs">
+            <button type="button" class="btn btn-sm btn-brass active" data-lore-sub="chronicle">5-Era Chronicle</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-lore-sub="bestiary">13-Entry Bestiary Codex</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-lore-sub="rituals">Historical &amp; Occult Rituals</button>
+          </div>
+          <div id="lore-content-mount" class="lore-content-mount"></div>
+        </section>
+
+        <!-- TAB 6: SANCTUARY ALTAR (LAPTOP EXCLUSIVE) -->
+        <section id="tab-sanctuary" class="tab-panel lore-only">
+          <div class="sanctuary-cathedral">
+            <div class="cathedral-candles">
+              <div class="candle"><span class="flame"></span></div>
+              <div class="candle"><span class="flame"></span></div>
+              <div class="candle"><span class="flame"></span></div>
+              <div class="candle"><span class="flame"></span></div>
+            </div>
+            <div class="sanctuary-centerpiece">
+              <div id="sanctuary-stag-svg" class="sanctuary-stag-svg"></div>
+              <h2>Sanctuary of the Brass Stag</h2>
+              <p class="sanctuary-motto">“Forti et Fideli Nihil Difficile” • “Lamh Laidir Abu”</p>
+              <div class="sanctuary-seals-row" id="sanctuary-seals-row"></div>
+            </div>
+            <div class="sanctuary-audio-panel">
+              <h3>Offline Web Audio Ambient Soundscapes</h3>
+              <div class="audio-btn-group">
+                <button type="button" class="btn btn-sm btn-ghost" data-soundscape="rain">🌧 Cathedral Rain</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-soundscape="bowl">🔔 Singing Bowl</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-soundscape="hearth">🔥 Quiet Hearth</button>
+                <button type="button" class="btn btn-sm btn-crimson" data-soundscape="stop">⏹ Silence All</button>
+              </div>
+              <p class="muted-note" id="soundscape-status">Soundscape: Silent (synthesized 100% offline via Web Audio API).</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- =======================================================
+         DEVICE 2: GALAXY S26 ULTRA (6-TAB FIELD GRIMOIRE)
+         ======================================================= -->
+    <div id="mobile-shell" class="mobile-shell hidden">
+      <main class="mobile-workspace">
+        <!-- Mobile Tab 1: Map & 7 Beacons -->
+        <section id="mob-tab-map" class="mob-panel active">
+          <div class="mob-card">
+            <h3>7 Beacons • Area 3 Floor</h3>
+            <div id="mob-beacons-list" class="mob-beacons-list"></div>
+          </div>
+        </section>
+
+        <!-- Mobile Tab 2: Flow & Tonnage -->
+        <section id="mob-tab-flow" class="mob-panel">
+          <div class="mob-card">
+            <div class="mob-row-between">
+              <h3>Flow &amp; Tonnage</h3>
+              <button type="button" class="btn btn-sm btn-emerald" id="btn-mob-raven">🪶 Send Raven</button>
+            </div>
+            <p class="muted-note">Hourly tally: +15 XP (+25 XP on ≥80t pace; 80t+ = 2× XP; 91t+ = Auto Rank Up)</p>
+            <div id="mob-flow-list" class="mob-flow-list"></div>
+          </div>
+        </section>
+
+        <!-- Mobile Tab 3: Watch Ledger (12 Quick-Tap Presets + Live Timers) -->
+        <section id="mob-tab-ledger" class="mob-panel">
+          <div class="mob-card">
+            <h3>Watch Ledger — 12 Quick-Tap Presets</h3>
+            <select id="mob-ledger-line" class="input-sm full-w mb-8">
+              <option value="I92">I92</option>
+              <option value="R99">R99</option>
+              <option value="R98">R98</option>
+              <option value="P91">P91</option>
+              <option value="R93">R93</option>
+              <option value="R94">R94</option>
+              <option value="BEMA">BEMA (Hub)</option>
+            </select>
+            <div id="mob-presets-grid" class="mob-presets-grid"></div>
+          </div>
+          <div class="mob-card">
+            <h3>Active Watch Entries</h3>
+            <div id="mob-ledger-entries" class="ledger-list"></div>
+          </div>
+        </section>
+
+        <!-- Mobile Tab 4: Short Passdown Report -->
+        <section id="mob-tab-passdown" class="mob-panel">
+          <div class="mob-card">
+            <div class="mob-row-between">
+              <h3>Short Passdown (Lore-Free)</h3>
+              <button type="button" class="btn btn-xs btn-emerald" id="btn-mob-copy-passdown">Copy</button>
+            </div>
+            <textarea id="mob-passdown-text" class="code-textarea" rows="12" readonly></textarea>
+          </div>
+        </section>
+
+        <!-- Mobile Tab 5: Armory & Scriptorium Notes -->
+        <section id="mob-tab-armory" class="mob-panel">
+          <div class="mob-card">
+            <h3>Armory — 12 Paper Checklists</h3>
+            <div id="mob-checklists" class="mob-checklists"></div>
+            <div class="mob-armory-actions">
+              <button type="button" class="btn btn-sm btn-brass" id="btn-ward-gates">Ward All Clear Gates</button>
+              <button type="button" class="btn btn-sm btn-emerald" id="btn-cleansing-ritual">Cleansing Ritual</button>
+            </div>
+          </div>
+          <div class="mob-card">
+            <h3>Scriptorium Field Notes</h3>
+            <label class="field-label">General</label>
+            <textarea id="mob-note-general" class="text-area" rows="2"></textarea>
+            <label class="field-label">Maintenance</label>
+            <textarea id="mob-note-maintenance" class="text-area" rows="2"></textarea>
+            <label class="field-label">Safety</label>
+            <textarea id="mob-note-safety" class="text-area" rows="2"></textarea>
+          </div>
+        </section>
+
+        <!-- Mobile Tab 6: Sanity & Watch + 3-Way State Code Sync -->
+        <section id="mob-tab-sanity" class="mob-panel">
+          <div class="mob-card">
+            <h3>Sanity &amp; 12.5h Watch</h3>
+            <div class="sanity-big-display">
+              <span id="mob-sanity-pct">100%</span>
+              <span id="mob-sanity-stage" class="badge badge-emerald">Stage I</span>
+            </div>
+            <div class="recovery-grid">
+              <button type="button" class="btn btn-sm btn-ghost" data-recover="4" data-rname="Hydrate">💧 Hydrate (+4%)</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-recover="7" data-rname="Pray">🙏 Pray (+7%)</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-recover="14" data-rname="Energy Drink">⚡ Energy (+14%)</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-recover="22" data-rname="Weed Pen">🌿 Weed Pen (+22%)</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-recover="35" data-rname="45m/60m Break">☕ Break (+35%)</button>
+              <button type="button" class="btn btn-sm btn-brass" id="btn-sovereign-restore" data-recover="100" data-rname="Sovereign Restoration">👑 R20 Sovereign (100%)</button>
+            </div>
+          </div>
+          <div class="mob-card">
+            <h3>3-Way Offline State-Code Sync</h3>
+            <p class="muted-note">Transfer full shift state between Laptop, S26 Ultra &amp; Glasses HUD without internet.</p>
+            <div class="sync-btn-row">
+              <button type="button" class="btn btn-sm btn-emerald" id="btn-export-code">Export Code</button>
+              <button type="button" class="btn btn-sm btn-brass" id="btn-import-code">Import Code</button>
+            </div>
+            <textarea id="sync-code-box" class="code-textarea" rows="4" placeholder="Paste state code here..."></textarea>
+          </div>
+        </section>
+      </main>
+
+      <nav class="mobile-bottom-nav" id="mobile-nav">
+        <button type="button" class="mob-nav-btn active" data-mob-tab="map">🧭<span>Map</span></button>
+        <button type="button" class="mob-nav-btn" data-mob-tab="flow">⚡<span>Flow</span></button>
+        <button type="button" class="mob-nav-btn" data-mob-tab="ledger">⏱<span>Ledger</span></button>
+        <button type="button" class="mob-nav-btn" data-mob-tab="passdown">📋<span>Pass</span></button>
+        <button type="button" class="mob-nav-btn" data-mob-tab="armory">🛡<span>Armory</span></button>
+        <button type="button" class="mob-nav-btn" data-mob-tab="sanity">👁<span>Sanity</span></button>
+      </nav>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </div>
+
+  <!-- Scripts (Offline-safe order) -->
+  <script src="data.js"></script>
+  <script src="hud.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
