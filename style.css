@@ -1327,57 +1327,84 @@ body.hud-mode #sigil-lock-overlay {
   pointer-events: auto !important;
   z-index: 25;
 }
-/* === ILLUMINATED LEATHER & PARCHMENT GRIMOIRE TOME (PRESERVES STEALTH OPS) === */
+/* === TRUE OPEN LEATHER-BOUND GRIMOIRE BOOK (EXACT CLASSES, PRESERVES STEALTH OPS) === */
 body:not(.stealth-ops) {
-  background: radial-gradient(circle at 50% 20%, #0D261D 0%, #030A07 100%) !important;
+  background: radial-gradient(circle at 50% 30%, #1B120C 0%, #070403 100%) !important;
   font-family: 'Cormorant Garamond', Georgia, serif !important;
 }
-body:not(.stealth-ops) .app-shell,
+body:not(.stealth-ops) .desktop-shell,
 body:not(.stealth-ops) .mobile-shell {
-  background: linear-gradient(135deg, #071D15 0%, #04110C 50%, #081F17 100%) !important;
-  border: 3px solid #D4AF37 !important;
-  border-radius: 14px !important;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.9), inset 0 0 0 4px #4A3516, inset 0 0 24px rgba(212,175,55,0.22) !important;
-  padding: 14px !important;
+  max-width: 1520px;
+  margin: 10px auto !important;
+  background: linear-gradient(135deg, #2D1A0E 0%, #1A0E07 50%, #2B180C 100%) !important;
+  border: 4px solid #8C6239 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 65px rgba(0,0,0,0.95), inset 0 0 0 3px #D4AF37, inset 0 0 30px rgba(0,0,0,0.85) !important;
+  padding: 14px 18px !important;
 }
-body:not(.stealth-ops) .top-bar,
-body:not(.stealth-ops) .card,
-body:not(.stealth-ops) .panel,
-body:not(.stealth-ops) .stat-box,
-body:not(.stealth-ops) .hud-card,
-body:not(.stealth-ops) .lore-card,
-body:not(.stealth-ops) .honor-card {
-  background: linear-gradient(165deg, #241D14 0%, #18130D 55%, #120E09 100%) !important;
-  border: 1.5px solid #B88A3E !important;
-  border-radius: 6px 14px 14px 6px !important;
-  box-shadow: inset 0 0 18px rgba(212,175,55,0.12), inset 4px 0 10px rgba(0,0,0,0.65), 0 6px 16px rgba(0,0,0,0.75) !important;
+body:not(.stealth-ops) .desktop-header {
+  background: linear-gradient(180deg, #23140B 0%, #140B06 100%) !important;
+  border: 2px solid #D4AF37 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.8) !important;
 }
-body:not(.stealth-ops) .tab-btn,
-body:not(.stealth-ops) .nav-btn {
-  background: linear-gradient(180deg, #5C1414 0%, #3B0B0B 100%) !important;
-  border: 1px solid #D4AF37 !important;
+body:not(.stealth-ops) .desktop-tabs,
+body:not(.stealth-ops) .mobile-nav {
+  background: transparent !important;
+  border-bottom: 2px solid #8C6239 !important;
+  gap: 6px !important;
+}
+body:not(.stealth-ops) .dtab-btn,
+body:not(.stealth-ops) .mtab-btn {
+  background: linear-gradient(180deg, #6E1414 0%, #420A0A 100%) !important;
+  color: #FDE68A !important;
+  border: 1.5px solid #D4AF37 !important;
   border-bottom: none !important;
   border-radius: 8px 8px 0 0 !important;
   font-family: 'Cinzel', serif !important;
-  letter-spacing: 0.8px !important;
 }
-body:not(.stealth-ops) .tab-btn.active,
-body:not(.stealth-ops) .nav-btn.active {
-  background: linear-gradient(180deg, #D4AF37 0%, #9A7228 100%) !important;
-  color: #140D05 !important;
+body:not(.stealth-ops) .dtab-btn.active,
+body:not(.stealth-ops) .mtab-btn.active {
+  background: linear-gradient(180deg, #E8D7B9 0%, #CDB68E 100%) !important;
+  color: #24160A !important;
   font-weight: 900 !important;
-  box-shadow: 0 -4px 14px rgba(212,175,55,0.4) !important;
 }
-body:not(.stealth-ops) .floor-canvas,
-body:not(.stealth-ops) .tactical-map {
-  background: radial-gradient(circle, #1D1710 0%, #0F0C08 100%) !important;
+body:not(.stealth-ops) .desktop-main,
+body:not(.stealth-ops) .mobile-main {
+  background:
+    linear-gradient(90deg, rgba(40,22,10,0.38) 0%, transparent 3%, transparent 48.2%, rgba(25,13,5,0.65) 50%, transparent 51.8%, transparent 97%, rgba(40,22,10,0.38) 100%),
+    linear-gradient(180deg, #E6D5B8 0%, #D9C39E 50%, #CCB186 100%) !important;
+  color: #231509 !important;
   border: 2px solid #8C6239 !important;
-  box-shadow: inset 0 0 30px rgba(0,0,0,0.9) !important;
+  border-radius: 6px 14px 14px 6px !important;
+  box-shadow: inset 0 0 35px rgba(92,58,24,0.35), -5px 0 0 #C7B08A, 5px 0 0 #C7B08A, -9px 0 0 #B59B72, 9px 0 0 #B59B72 !important;
+  padding: 16px !important;
 }
-body:not(.stealth-ops) h1,
-body:not(.stealth-ops) h2,
-body:not(.stealth-ops) h3 {
+body:not(.stealth-ops) .card-brass,
+body:not(.stealth-ops) .panel,
+body:not(.stealth-ops) .hud-card,
+body:not(.stealth-ops) .lore-card,
+body:not(.stealth-ops) .honor-card,
+body:not(.stealth-ops) .bestiary-card {
+  background: rgba(247, 238, 220, 0.72) !important;
+  color: #231509 !important;
+  border: 1.5px solid #8C6239 !important;
+  box-shadow: inset 0 0 12px rgba(139,94,43,0.18), 0 3px 10px rgba(45,26,14,0.2) !important;
+}
+body:not(.stealth-ops) .desktop-main h2,
+body:not(.stealth-ops) .desktop-main h3,
+body:not(.stealth-ops) .desktop-main th,
+body:not(.stealth-ops) .mobile-main h2,
+body:not(.stealth-ops) .mobile-main h3 {
   font-family: 'Cinzel', serif !important;
-  color: #FDE68A !important;
-  text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+  color: #4A1810 !important;
+  text-shadow: none !important;
+}
+body:not(.stealth-ops) .desktop-main td,
+body:not(.stealth-ops) .desktop-main p,
+body:not(.stealth-ops) .desktop-main label,
+body:not(.stealth-ops) .mobile-main p,
+body:not(.stealth-ops) .mobile-main label {
+  color: #231509 !important;
+  font-weight: 600;
 }
