@@ -519,32 +519,36 @@
         </section>
 
         <!-- TAB 6: SANCTUARY ALTAR (LAPTOP EXCLUSIVE) -->
-        <section id="tab-sanctuary" class="tab-panel lore-only">
-          <div class="sanctuary-cathedral">
-            <div class="cathedral-candles">
-              <div class="candle"><span class="flame"></span></div>
-              <div class="candle"><span class="flame"></span></div>
-              <div class="candle"><span class="flame"></span></div>
-              <div class="candle"><span class="flame"></span></div>
-            </div>
-            <div class="sanctuary-centerpiece">
-              <div id="sanctuary-stag-svg" class="sanctuary-stag-svg"></div>
-              <h2>Sanctuary of the Brass Stag</h2>
-              <p class="sanctuary-motto">“Forti et Fideli Nihil Difficile” • “Lamh Laidir Abu”</p>
+      <section id="tab-sanctuary" class="tab-panel lore-only">
+        <div class="sanctuary-cathedral">
+          <div class="cathedral-light-rays"></div>
+          <div class="cathedral-embers"></div>
+          <div class="candle-glow-layer">
+            <span class="c-glow g1"></span><span class="c-glow g2"></span>
+            <span class="c-glow g3"></span><span class="c-glow g4"></span>
+          </div>
+          <div class="sanctuary-centerpiece">
+            <div id="sanctuary-stag-svg" class="sanctuary-stag-svg"></div>
+            <h2>SANCTUARY OF THE BRASS STAG</h2>
+            <p class="sanctuary-motto">"Forti et Fideli Nihil Difficile" • "Lamh Laidir Abu"</p>
+            <div class="altar-velvet-banner">
+              <span class="altar-cloth-title">CONSECRATED PURITY SEALS &amp; BATTLE HONORS</span>
               <div class="sanctuary-seals-row" id="sanctuary-seals-row"></div>
             </div>
-            <div class="sanctuary-audio-panel">
-              <h3>Offline Web Audio Ambient Soundscapes</h3>
-              <div class="audio-btn-group">
-                <button type="button" class="btn btn-sm btn-ghost" data-soundscape="rain">🌧 Cathedral Rain</button>
-                <button type="button" class="btn btn-sm btn-ghost" data-soundscape="bowl">🔔 Singing Bowl</button>
-                <button type="button" class="btn btn-sm btn-ghost" data-soundscape="hearth">🔥 Quiet Hearth</button>
-                <button type="button" class="btn btn-sm btn-crimson" data-soundscape="stop">⏹ Silence All</button>
-              </div>
-              <p class="muted-note" id="soundscape-status">Soundscape: Silent (synthesized 100% offline via Web Audio API).</p>
-            </div>
           </div>
-        </section>
+          <div class="sanctuary-audio-panel">
+            <h3>SANCTUARY ATMOSPHERE &amp; LITURGICAL SOUNDSCAPES</h3>
+            <div class="audio-btn-group">
+              <button type="button" class="btn btn-sm btn-brass" data-soundscape="prayer">🙏 The Lord's Prayer</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-soundscape="latin">✝️ Light Latin Chanting</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-soundscape="rain">🌧️ Rain Outside</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-soundscape="bowl">🔔 Singing Bowl</button>
+              <button type="button" class="btn btn-sm btn-crimson" data-soundscape="stop">⏹ Silence All</button>
+            </div>
+            <p class="muted-note" id="soundscape-status">Soundscape: Silent (100% Offline Audio)</p>
+          </div>
+        </div>
+      </section>
 
       </main>
     </div>
