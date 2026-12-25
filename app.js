@@ -1138,26 +1138,48 @@
     sessionStorage.clear();
     location.reload();
   });
-    setInterval(() => {let watchRunning = false;
-  const mobWatchBtn = document.getElementById("btn-mob-watch-toggle");
-  mobWatchBtn?.addEventListener("click", () => {
-    watchRunning = !watchRunning;
-    mobWatchBtn.textContent = watchRunning ? "⏸ PAUSE SHIFT" : "▶ START SHIFT";
-    mobWatchBtn.className = watchRunning ? "btn btn-sm btn-emerald full-w" : "btn btn-sm btn-brass full-w";
-  });
+    const mobWatchBtn = document.getElementById("btn-mob-watch-toggle");
+  const mobEndBtn = document.getElementById("btn-mob-watch-end");
 
-  setInterval(() => {
-    if (!watchRunning) return;
-    if (state.watchSecondsRemaining > 0) state.watchSecondsRemaining--;
+  function syncWatchUI() {
+    if (mobWatchBtn) {
+      mobWatchBtn.textContent = state.watchRunning ? "⏸ PAUSE SHIFT" : "▶ START SHIFT";
+      mobWatchBtn.className = state.watchRunning ? "btn btn-sm btn-emerald" : "btn btn-sm btn-brass";
+    }
     const t = formatHMS(state.watchSecondsRemaining);
     const h = document.getElementById("hdr-watch-timer");
     if (h) h.textContent = t;
+    const hudT = document.getElementById("hud-timer");
+    if (hudT) hudT.textContent = t;
+  }
+
+  mobWatchBtn?.addEventListener("click", () => {
+    state.watchRunning = !state.watchRunning;
+    state.watchLastTickMs = Date.now();
+    syncWatchUI();
+    saveState();
+  });
+
+  mobEndBtn?.addEventListener("click", () => {
+    state.watchRunning = false;
+    state.watchSecondsRemaining = 45000;
+    state.watchLastTickMs = Date.now();
+    syncWatchUI();
+    saveState();
+  });
+
+  syncWatchUI();
+  setInterval(() => {
+    const now = Date.now();
+    const last = state.watchLastTickMs || now;
+    const elapsedSec = Math.floor((now - last) / 1000);
+    if (elapsedSec < 1) return;
+    state.watchLastTickMs = last + elapsedSec * 1000;
+    if (!state.watchRunning) return;
+    state.watchSecondsRemaining = Math.max(0, state.watchSecondsRemaining - elapsedSec);
+    syncWatchUI();
+    saveState();
   }, 1000);
-      if (state.watchSecondsRemaining > 0) state.watchSecondsRemaining--;
-      const t = formatHMS(state.watchSecondsRemaining);
-      const h = document.getElementById("hdr-watch-timer");
-      if (h) h.textContent = t;
-    }, 1000);
   }
 
   if (document.readyState === "loading") {
