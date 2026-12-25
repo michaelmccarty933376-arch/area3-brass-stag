@@ -781,7 +781,7 @@
      OFFLINE WEB AUDIO SOUNDSCAPES
      ====================================================================== */
    function stopSoundscapes() {
-    try { window.speechSynthesis?.cancel(); } catch (e) {}
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     activeSoundNodes.forEach((n) => {
       try { n.stop?.(); n.disconnect?.(); } catch (e) {}
     });
@@ -791,42 +791,54 @@
   }
 
   function playSoundscape(type) {
-    stopSoundscapes();
-    if (type === "stop") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    activeSoundNodes.forEach((n) => {
+      try { n.stop?.(); n.disconnect?.(); } catch (e) {}
+    });
+    activeSoundNodes = [];
+    if (type === "stop") {
+      const st = document.getElementById("soundscape-status");
+      if (st) st.textContent = "Soundscape: Silent.";
+      return;
+    }
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
 
     if (type === "prayer") {
       const prayerText = "Our Father, who art in heaven, hallowed be thy name. Thy kingdom come, thy will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from evil. For thine is the kingdom, and the power, and the glory, forever and ever. Amen.";
       if ("speechSynthesis" in window) {
-        const u = new SpeechSynthesisUtterance(prayerText);
-        u.rate = 0.82; u.pitch = 0.85;
-        window.speechSynthesis.speak(u);
+        setTimeout(() => {
+          const u = new SpeechSynthesisUtterance(prayerText);
+          u.rate = 0.85;
+          u.pitch = 0.85;
+          u.volume = 1.0;
+          window.speechSynthesis.speak(u);
+        }, 120);
       }
       type = "latin";
     }
 
     if (type === "latin") {
-      [110, 164.81, 220, 261.63, 329.63].forEach((freq, idx) => {
+      [130.81, 196.00, 261.63, 329.63].forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const g = audioCtx.createGain();
         osc.type = idx % 2 === 0 ? "sine" : "triangle";
         osc.frequency.value = freq;
-        gain.gain.value = 0.022;
-        osc.connect(gain).connect(audioCtx.destination);
+        g.gain.value = 0.04;
+        osc.connect(g).connect(audioCtx.destination);
         osc.start();
-        activeSoundNodes.push(osc, gain);
+        activeSoundNodes.push(osc, g);
       });
     } else if (type === "bowl") {
       [174, 348, 528].forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const g = audioCtx.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
-        gain.gain.value = i === 0 ? 0.06 : 0.02;
-        osc.connect(gain).connect(audioCtx.destination);
+        g.gain.value = i === 0 ? 0.12 : 0.04;
+        osc.connect(g).connect(audioCtx.destination);
         osc.start();
-        activeSoundNodes.push(osc, gain);
+        activeSoundNodes.push(osc, g);
       });
     } else {
       const bufferSize = audioCtx.sampleRate * 2;
@@ -837,10 +849,10 @@
       noise.buffer = buf; noise.loop = true;
       const filter = audioCtx.createBiquadFilter();
       filter.type = "lowpass"; filter.frequency.value = 950;
-      const gain = audioCtx.createGain(); gain.gain.value = 0.045;
-      noise.connect(filter).connect(gain).connect(audioCtx.destination);
+      const g = audioCtx.createGain(); g.gain.value = 0.06;
+      noise.connect(filter).connect(g).connect(audioCtx.destination);
       noise.start();
-      activeSoundNodes.push(noise, filter, gain);
+      activeSoundNodes.push(noise, filter, g);
     }
     const st = document.getElementById("soundscape-status");
     if (st) st.textContent = "Sanctuary Atmosphere Active (100% Offline Audio)";
