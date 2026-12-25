@@ -655,12 +655,15 @@
     const hc = document.getElementById("honors-earned-count");
     if (hc) hc.textContent = `${Object.keys(state.earnedHonors).length} / 20 Sealed`;
 
-    const srow = document.getElementById("sanctuary-seals-row");
-    if (srow) {
-      const chips = DATA.battleHonors
-        .filter((h) => state.earnedHonors[h.id])
-        .map((h) => `<span class="seal-chip">${h.seal}<span>${h.name}</span></span>`);
-      srow.innerHTML = chips.length ? chips.join("") : `<span class="muted-note">Earn Purity Seals on shift to display them on the Sanctuary Altar.</span>`;
+    const sealsRow = document.getElementById("sanctuary-seals-row");
+    if (sealsRow) {
+      sealsRow.innerHTML = DATA.battleHonors.map((h) => {
+        const unlocked = state.unlockedHonors.includes(h.id);
+        return `<div class="altar-seal-slot ${unlocked ? "earned" : "locked"}" title="${h.name}: ${h.req}" style="display:flex;align-items:center;gap:8px;width:100%;padding:5px 8px;border:1px solid ${unlocked ? "#D4AF37" : "rgba(140,98,57,0.35)"};border-radius:6px;background:${unlocked ? "rgba(153,27,27,0.35)" : "rgba(0,0,0,0.3)"};opacity:${unlocked ? "1" : "0.48"};filter:${unlocked ? "drop-shadow(0 0 8px rgba(212,175,55,0.65))" : "grayscale(0.75)"};">
+          <div style="flex-shrink:0;transform:scale(0.68);margin:-10px -6px;">${h.seal}</div>
+          <div style="text-align:left;font-size:0.68rem;line-height:1.2;color:${unlocked ? "#FDE68A" : "#A89F91"};"><strong>${h.name}</strong><br><span style="font-size:0.58rem;opacity:0.85;">${unlocked ? "CONSECRATED" : "LOCKED"}</span></div>
+        </div>`;
+      }).join("");
     }
   }
 
