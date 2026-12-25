@@ -1138,7 +1138,21 @@
     sessionStorage.clear();
     location.reload();
   });
-    setInterval(() => {
+    setInterval(() => {let watchRunning = false;
+  const mobWatchBtn = document.getElementById("btn-mob-watch-toggle");
+  mobWatchBtn?.addEventListener("click", () => {
+    watchRunning = !watchRunning;
+    mobWatchBtn.textContent = watchRunning ? "⏸ PAUSE SHIFT" : "▶ START SHIFT";
+    mobWatchBtn.className = watchRunning ? "btn btn-sm btn-emerald full-w" : "btn btn-sm btn-brass full-w";
+  });
+
+  setInterval(() => {
+    if (!watchRunning) return;
+    if (state.watchSecondsRemaining > 0) state.watchSecondsRemaining--;
+    const t = formatHMS(state.watchSecondsRemaining);
+    const h = document.getElementById("hdr-watch-timer");
+    if (h) h.textContent = t;
+  }, 1000);
       if (state.watchSecondsRemaining > 0) state.watchSecondsRemaining--;
       const t = formatHMS(state.watchSecondsRemaining);
       const h = document.getElementById("hdr-watch-timer");
