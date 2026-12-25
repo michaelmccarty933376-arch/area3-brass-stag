@@ -1126,7 +1126,18 @@
     wireEvents();
     renderLoreVault("chronicle");
     renderAll();
-
+ /* === MOBILE-ONLY 2-STEP LOCKED CLEAN SLATE WIPE === */
+  document.getElementById("btn-unlock-wipe")?.addEventListener("click", function () {
+    const wipeBtn = document.getElementById("btn-hard-wipe");
+    if (!wipeBtn) return;
+    wipeBtn.classList.toggle("hidden");
+    this.textContent = wipeBtn.classList.contains("hidden") ? "🔒 Unlock Clean Slate" : "🔓 Lock Clean Slate";
+  });
+  document.getElementById("btn-hard-wipe")?.addEventListener("click", () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    location.reload();
+  });
     setInterval(() => {
       if (state.watchSecondsRemaining > 0) state.watchSecondsRemaining--;
       const t = formatHMS(state.watchSecondsRemaining);
