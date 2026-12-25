@@ -1313,3 +1313,9 @@ body.hud-mode #sigil-lock-overlay {
   position: absolute !important; bottom: 10px !important; left: 50% !important;
   transform: translateX(-50%) !important; margin: 0 !important; width: 52% !important; text-align: center !important;
 }
+/* === FORCE RIGHT-SIDE PURITY SEALS RELIQUARY TO FULL CATHEDRAL HEIGHT === */
+.altar-velvet-banner {
+  top: 24px !important;
+  bottom: auto !important;
+  height: calc(76vh - 48px) !important;
+}
