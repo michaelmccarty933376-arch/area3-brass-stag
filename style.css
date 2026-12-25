@@ -1319,3 +1319,11 @@ body.hud-mode #sigil-lock-overlay {
   bottom: auto !important;
   height: calc(76vh - 48px) !important;
 }
+/* === ALIGN PURITY SEALS RELIQUARY PERFECTLY INSIDE CATHEDRAL FRAME === */
+.sanctuary-centerpiece .altar-velvet-banner {
+  position: absolute !important;
+  top: 24px !important;
+  bottom: 24px !important;
+  right: 18px !important;
+  height: auto !important;
+}
