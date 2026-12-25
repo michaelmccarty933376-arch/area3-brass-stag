@@ -1296,3 +1296,34 @@ body.hud-mode #sigil-lock-overlay {
   align-items: stretch !important;
   gap: 6px !important;
 }
+/* === DOCK PURITY SEALS CLEANLY ON TOP-RIGHT (220px WIDE, TALL RELIQUARY) === */
+.sanctuary-centerpiece {
+  position: static !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+.sanctuary-centerpiece h2,
+.sanctuary-motto {
+  position: absolute !important;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50%;
+  text-align: center;
+}
+.sanctuary-centerpiece h2 { bottom: 34px; margin: 0; }
+.sanctuary-motto { bottom: 12px; margin: 0; }
+.sanctuary-centerpiece .altar-velvet-banner {
+  position: absolute !important;
+  right: 18px !important;
+  top: 24px !important;
+  bottom: 24px !important;
+  left: auto !important;
+  width: 220px !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  pointer-events: auto !important;
+  z-index: 25;
+}
