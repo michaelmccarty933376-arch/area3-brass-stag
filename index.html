@@ -275,6 +275,42 @@
             </div>
           </div>
 
+          <!-- Laptop Armory & Sanity Deck (Hidden automatically in ESC Stealth Ops Mode) -->
+          <div class="laptop-field-deck lore-only">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>The Armory — 12 Paper Checklists &amp; Gate Wards</h2>
+                <div class="panel-tools">
+                  <button type="button" class="btn btn-xs btn-brass" id="btn-laptop-ward-gates">Ward All Clear Gates</button>
+                  <button type="button" class="btn btn-xs btn-emerald" id="btn-laptop-cleansing">Floor-Wide Cleansing Ritual</button>
+                </div>
+              </div>
+              <div id="laptop-checklists-grid" class="laptop-checklist-grid"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Sanity &amp; Watch Recovery Deck</h2>
+                <span id="laptop-sanity-stage" class="badge badge-emerald">Stage I</span>
+              </div>
+              <div class="sanity-meter-row">
+                <div class="sanity-bar-track">
+                  <div class="sanity-bar-fill" id="laptop-sanity-fill" style="width: 100%"></div>
+                </div>
+                <strong id="laptop-sanity-pct">100%</strong>
+              </div>
+              <div class="recovery-grid">
+                <button type="button" class="btn btn-sm btn-ghost" data-recover="4" data-rname="Hydrate">💧 Hydrate (+4%)</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-recover="7" data-rname="Pray / Meditate">🙏 Pray/Meditate (+7%)</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-recover="14" data-rname="Energy Drink">⚡ Energy Drink (+14%)</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-recover="22" data-rname="Weed Pen">🌿 Weed Pen (+22%)</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-recover="35" data-rname="45m/60m Break + Freeze" id="btn-break-freeze">☕ 45m/60m Break (+35%)</button>
+                <button type="button" class="btn btn-sm btn-brass" id="btn-laptop-sovereign" data-recover="100" data-rname="Sovereign Restoration">👑 R20 Sovereign (100%)</button>
+              </div>
+              <p class="muted-note" id="drain-freeze-status">Drain Freeze: Inactive (Break activates 60m freeze).</p>
+            </div>
+          </div>
+
           <!-- Persistent Bottom Strip: Alerts / Checklists / Incident Logging -->
           <div class="bottom-strip" id="war-bottom-strip">
             <div class="strip-block">
