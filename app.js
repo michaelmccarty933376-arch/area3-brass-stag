@@ -1,6 +1,6 @@
 /* ==========================================================================
    A.R.E.A. III — ORDER OF THE BRASS STAG
-   Core Application Engine (State, Rotation, Sigil Lock, Reports, Audio)
+   Core Application Engine (State, Rotation, Sigil Lock, SVG Seals & Audio)
    ========================================================================== */
 
 (function () {
@@ -14,6 +14,7 @@
     mobileMode: false,
     xp: 0,
     sanity: 100,
+    drainFreezeUntil: 0,
     watchSecondsRemaining: 12.5 * 3600,
     selectedStation: "I92",
     mapDragUnlocked: false,
@@ -61,7 +62,14 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return DEFAULT_STATE();
       const parsed = JSON.parse(raw);
-      return Object.assign(DEFAULT_STATE(), parsed);
+      const merged = Object.assign(DEFAULT_STATE(), parsed);
+      // Sync checklist labels to exact 12 definitions in data.js while keeping done state
+      merged.checklists = DATA.paperChecklists.map((label, i) => ({
+        id: i,
+        label,
+        done: Boolean(parsed.checklists && parsed.checklists[i] && parsed.checklists[i].done)
+      }));
+      return merged;
     } catch (e) {
       return DEFAULT_STATE();
     }
@@ -153,20 +161,27 @@
       reason
     };
     const h = DATA.battleHonors.find((x) => x.id === id);
-    if (h) toast(`Purity Seal Earned: ${h.seal} ${h.name}`);
+    if (h) toast(`Purity Seal Earned: ${h.name} (${h.motto})`);
   }
 
   function checkAutoHonors() {
     const { totalTons, totalDT } = getTotals();
     if (totalTons >= 91) earnHonor("laurel-91", `${totalTons.toFixed(2)}t Watch`);
     if (totalTons >= 80) earnHonor("seal-80t", `${totalTons.toFixed(2)}t Watch`);
-    if (state.stats.streak80t >= 3) earnHonor("unbroken-streak", "3× ≥80t Streak");
-    if (totalTons >= 80 && state.stats.splicesLogged === 0) earnHonor("unbroken-web", "0 Splices @ ≥80t");
+    if (state.stats.streak80t >= 3) earnHonor("unbroken-streak", "3x >=80t Streak");
+    if (totalTons >= 80 && state.stats.splicesLogged === 0) earnHonor("unbroken-web", "0 Splices @ >=80t");
     if (state.stats.checklistStreak >= 4) earnHonor("aegis-defects", "4-Shift Checklist Streak");
     if (state.stats.shiftRavens >= 3) earnHonor("triune-resurgence", "3+ Ravens in Watch");
     if (totalTons >= 75 && totalDT <= 30) earnHonor("iron-antler-bastion", `${totalDT}m DT @ ${totalTons.toFixed(1)}t`);
-    if (state.stats.banishedCount >= 12 && totalTons >= 75) earnHonor("scourge-tindalos", "12+ Banished @ ≥75t");
+    if (state.stats.banishedCount >= 12 && totalTons >= 75) earnHonor("scourge-tindalos", "12+ Banished @ >=75t");
+    const palletizerCount = state.ledger.filter((e) => /palletizer|hold/i.test(e.reason)).length;
+    if (palletizerCount >= 8 && totalTons >= 70) earnHonor("chthonian-hoist", "8+ Palletizer/Hold @ >=70t");
+    const bemaLogs = state.ledger.filter((e) => e.line === "BEMA");
+    const bemaMins = bemaLogs.reduce((sum, e) => sum + Number(e.mins || 0), 0);
+    if ((bemaLogs.length >= 6 || bemaMins >= 120) && totalTons >= 75) earnHonor("sovereign-bema", "BEMA Hub Mastery");
     if (state.stats.banishedCount >= 6) earnHonor("reliquary-purger", "6+ Artifacts Banished");
+    const bladeJamCount = state.ledger.filter((e) => /blade|jam/i.test(e.reason)).length;
+    if (bladeJamCount >= 5) earnHonor("crimson-nip", "5+ Blade/Jam Interventions");
     if (state.stats.ravensSent >= 10) earnHonor("emerald-clock", "10+ Total Ravens");
     if (state.stats.recoveryCount >= 3) earnHonor("sanity-anchor", "3+ Recovery Rites");
     if (state.xp >= 150000) earnHonor("lord-commander-seal", "Rank 26 @ 150,000 XP");
@@ -187,7 +202,7 @@
     checkAutoHonors();
     saveState();
     renderAll();
-    toast(`🪶 Raven Dispatched! +${xpGain} XP (${totalTons.toFixed(2)} / 91.00t)`);
+    toast(`Raven Dispatched! +${xpGain} XP (${totalTons.toFixed(2)} / 91.00t)`);
   }
 
   function buildPassdownText() {
@@ -225,7 +240,9 @@
       state.lines[lineCode].activePin = entry.reason;
     }
     if (/splice/i.test(entry.reason)) state.stats.splicesLogged++;
-    state.sanity = Math.max(0, state.sanity - 4);
+    if (Date.now() > (state.drainFreezeUntil || 0)) {
+      state.sanity = Math.max(0, state.sanity - 4);
+    }
     checkAutoHonors();
     saveState();
     renderAll();
@@ -248,6 +265,35 @@
     checkAutoHonors();
     saveState();
     renderAll();
+  }
+
+  function wardAllClearGates() {
+    let warded = 0;
+    DATA.stations.forEach((s) => {
+      if (!state.lines[s.code].activePin) {
+        warded++;
+        state.lines[s.code].status = s.isConverting ? "clear" : "hub";
+      }
+    });
+    state.xp += warded * 2;
+    checkAutoHonors();
+    saveState();
+    renderAll();
+    toast(`All ${warded} clear gates warded (+${warded * 2} XP)`);
+  }
+
+  function floorCleansingRitual() {
+    DATA.stations.forEach((s) => {
+      state.lines[s.code].activePin = null;
+      state.lines[s.code].status = s.isConverting ? "clear" : "hub";
+    });
+    state.stats.banishedCount += 1;
+    state.sanity = Math.min(100, state.sanity + 5);
+    state.xp += 20;
+    checkAutoHonors();
+    saveState();
+    renderAll();
+    toast("Floor-Wide Cleansing Ritual complete (+20 XP, +5% Sanity)");
   }
 
   function copyText(text, label) {
@@ -278,6 +324,30 @@
     a.click();
     earnHonor("excel-scribe", "Exported 42G9 CSV");
     saveState();
+  }
+
+  function buildCrestSVG(stage) {
+    const isLordCommander = stage >= 5;
+    const strokeW = 1.8 + stage * 0.35;
+    const aura = isLordCommander
+      ? `<circle cx="60" cy="60" r="52" fill="none" stroke="#991B1B" stroke-width="2" stroke-dasharray="6 3"/>`
+      : "";
+    const gauntletSerpent = isLordCommander
+      ? `
+        <path d="M44 76 L50 62 L58 62 L62 74 Z" fill="#8C6239" stroke="#FEF3C7" stroke-width="1.2"/>
+        <path d="M36 66 C48 56 72 72 82 58" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
+      `
+      : "";
+    return `
+      <svg viewBox="0 0 120 120" width="118" height="118" aria-label="Order of the Brass Stag Crest">
+        ${aura}
+        <path d="M60 98 L46 68 L36 52 L60 62 L84 52 L74 68 Z" fill="rgba(212,175,55,0.22)" stroke="#D4AF37" stroke-width="${strokeW}"/>
+        <path d="M40 54 L18 30 L28 12 M18 30 L8 24 M23 20 L38 18" fill="none" stroke="#D4AF37" stroke-width="${strokeW}"/>
+        <path d="M80 54 L102 30 L92 12 M102 30 L112 24 M97 20 L82 18" fill="none" stroke="#D4AF37" stroke-width="${strokeW}"/>
+        <circle cx="60" cy="26" r="${4 + stage}" fill="${isLordCommander ? "#991B1B" : "#10B981"}" stroke="#D4AF37" stroke-width="1.6"/>
+        ${gauntletSerpent}
+      </svg>
+    `.trim();
   }
 
   /* ======================================================================
@@ -412,6 +482,45 @@
     });
   }
 
+  function renderLaptopArmoryAndSanity() {
+    const grid = document.getElementById("laptop-checklists-grid");
+    if (grid) {
+      grid.innerHTML = state.checklists.map((c) => `
+        <label class="ledger-item">
+          <span><input type="checkbox" data-lap-check-id="${c.id}" ${c.done ? "checked" : ""} /> ${c.label}</span>
+        </label>`).join("");
+      grid.querySelectorAll("[data-lap-check-id]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          state.checklists[Number(cb.dataset.lapCheckId)].done = cb.checked;
+          if (state.checklists.every((x) => x.done)) {
+            state.stats.checklistStreak++;
+            toast("All 12 Armory Checklists Sealed!");
+          }
+          checkAutoHonors();
+          saveState();
+          renderScoreboard();
+          renderMobileGrimoire();
+        });
+      });
+    }
+
+    const sanPct = document.getElementById("laptop-sanity-pct");
+    if (sanPct) sanPct.textContent = `${state.sanity}%`;
+    const sanFill = document.getElementById("laptop-sanity-fill");
+    if (sanFill) sanFill.style.width = `${state.sanity}%`;
+    const sanStage = document.getElementById("laptop-sanity-stage");
+    if (sanStage) {
+      const info = getSanityStage(state.sanity);
+      sanStage.textContent = info.stage;
+      sanStage.className = `badge ${info.cls}`;
+    }
+    const freezeEl = document.getElementById("drain-freeze-status");
+    if (freezeEl) {
+      const rem = Math.max(0, Math.ceil(((state.drainFreezeUntil || 0) - Date.now()) / 60000));
+      freezeEl.textContent = rem > 0 ? `Drain Freeze: ACTIVE (${rem}m remaining)` : "Drain Freeze: Inactive (Break activates 60m freeze).";
+    }
+  }
+
   function renderRecordsAndExcel() {
     const passText = buildPassdownText();
     const pt = document.getElementById("passdown-textarea");
@@ -517,16 +626,11 @@
     const pct = next.xp === current.xp ? 100 : Math.min(100, Math.round(((state.xp - current.xp) / (next.xp - current.xp)) * 100));
     document.getElementById("trophy-xp-fill").style.width = `${pct}%`;
 
-    const stagSvg = `<svg viewBox="0 0 100 100" width="106" height="106">
-      <path d="M50 86 L40 60 L32 46 L50 54 L68 46 L60 60 Z" fill="rgba(212,175,55,0.2)" stroke="#D4AF37" stroke-width="2.5"/>
-      <path d="M35 48 L16 28 L24 12 M16 28 L8 24 M20 18 L34 16" fill="none" stroke="#D4AF37" stroke-width="${1.8 + current.stagStage * 0.4}"/>
-      <path d="M65 48 L84 28 L76 12 M84 28 L92 24 M80 18 L66 16" fill="none" stroke="#D4AF37" stroke-width="${1.8 + current.stagStage * 0.4}"/>
-      <circle cx="50" cy="24" r="${3 + current.stagStage}" fill="#10B981"/>
-    </svg>`;
+    const crestSvg = buildCrestSVG(current.stagStage);
     const stagBox = document.getElementById("evolving-stag-box");
-    if (stagBox) stagBox.innerHTML = stagSvg;
+    if (stagBox) stagBox.innerHTML = crestSvg;
     const sancStag = document.getElementById("sanctuary-stag-svg");
-    if (sancStag) sancStag.innerHTML = stagSvg;
+    if (sancStag) sancStag.innerHTML = crestSvg;
 
     const rl = document.getElementById("ranks-list-container");
     if (rl) {
@@ -553,8 +657,10 @@
 
     const srow = document.getElementById("sanctuary-seals-row");
     if (srow) {
-      const chips = DATA.battleHonors.filter((h) => state.earnedHonors[h.id]).map((h) => `<span class="seal-chip">${h.seal} ${h.name}</span>`);
-      srow.innerHTML = chips.length ? chips.join("") : `<span class="muted-note">Earn Purity Seals on shift to display them on the Altar.</span>`;
+      const chips = DATA.battleHonors
+        .filter((h) => state.earnedHonors[h.id])
+        .map((h) => `<span class="seal-chip">${h.seal}<span>${h.name}</span></span>`);
+      srow.innerHTML = chips.length ? chips.join("") : `<span class="muted-note">Earn Purity Seals on shift to display them on the Sanctuary Altar.</span>`;
     }
   }
 
@@ -571,9 +677,15 @@
     } else if (sub === "bestiary") {
       mount.innerHTML = `<div class="lore-cards-grid">${DATA.bestiaryEntries.map((b, i) => `
         <div class="lore-card">
-          <div class="lore-era">CODEX #${String(i + 1).padStart(2, "0")} • ${b.threat}</div>
-          <h3>${b.name}</h3>
+          <div class="bestiary-head">
+            <div>
+              <div class="lore-era">CODEX #${String(i + 1).padStart(2, "0")} • ${b.threat}</div>
+              <h3>${b.name}</h3>
+            </div>
+            ${b.sigil}
+          </div>
           <p>${b.notes}</p>
+          <div class="bestiary-meta">${b.caseNo} • Citation: ${b.citation}</div>
         </div>`).join("")}</div>`;
     } else {
       mount.innerHTML = `<div class="lore-cards-grid">${DATA.rituals.map((r) => `
@@ -638,6 +750,7 @@
           checkAutoHonors();
           saveState();
           renderScoreboard();
+          renderLaptopArmoryAndSanity();
         });
       });
     }
@@ -657,6 +770,7 @@
     renderFloorMap();
     renderMirror();
     renderScoreboard();
+    renderLaptopArmoryAndSanity();
     renderRecordsAndExcel();
     renderAnalytics();
     renderTrophiesAndSanctuary();
@@ -827,6 +941,14 @@
       renderFloorMap();
     });
 
+    // Armory Ward & Cleansing (both Laptop & Mobile buttons)
+    ["btn-ward-gates", "btn-laptop-ward-gates"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("click", wardAllClearGates);
+    });
+    ["btn-cleansing-ritual", "btn-laptop-cleansing"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("click", floorCleansingRitual);
+    });
+
     // Mirror controls
     const cycleStation = (dir) => {
       const idx = DATA.stations.findIndex((s) => s.code === state.selectedStation);
@@ -895,7 +1017,7 @@
       toast("Shift Archived to Hall of Records!");
     });
 
-    // Recovery buttons
+    // Recovery buttons (shared across Laptop & Mobile)
     document.querySelectorAll("[data-recover]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const amt = Number(btn.dataset.recover);
@@ -904,6 +1026,9 @@
           return;
         }
         state.sanity = Math.min(100, amt === 100 ? 100 : state.sanity + amt);
+        if (amt === 35) {
+          state.drainFreezeUntil = Date.now() + 60 * 60 * 1000;
+        }
         state.stats.recoveryCount++;
         checkAutoHonors();
         saveState();
