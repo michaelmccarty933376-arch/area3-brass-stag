@@ -1303,11 +1303,6 @@ body.hud-mode #sigil-lock-overlay {
   width: 100% !important;
   max-width: none !important;
 }
-.sanctuary-centerpiece h2,
-.sanctuary-motto {
-  position: absolute !important;
-  left: 50%;
- 
 /* === KEEP SANCTUARY TITLE AT BOTTOM & HIDE OVERLAPPING YELLOW EMBLEM === */
 .sanctuary-stag-svg { display: none !important; }
 .sanctuary-centerpiece h2 {
