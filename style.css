@@ -1207,3 +1207,29 @@ body.hud-mode #sigil-lock-overlay {
 @keyframes emberFloat { from { transform: translateY(20px); } to { transform: translateY(-90px); } }
 @keyframes candleFlicker { 0% { opacity: 0.6; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.08); } 100% { opacity: 0.75; transform: scale(0.98); } }
 
+/* === REVEAL CATHEDRAL STAG STATUE & ALTAR ARTWORK === */
+.sanctuary-cathedral {
+  min-height: 82vh !important;
+  justify-content: flex-end !important;
+  background: linear-gradient(to bottom, rgba(2,10,7,0.08) 0%, rgba(2,10,7,0.18) 58%, rgba(3,14,10,0.92) 100%), url("altar-bg.jpg.jpeg") center 28%/cover no-repeat !important;
+}
+.sanctuary-centerpiece {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 12px 10px !important;
+  margin-top: auto !important;
+}
+.sanctuary-stag-svg {
+  transform: scale(0.78);
+  margin-bottom: -14px;
+  filter: drop-shadow(0 0 14px rgba(0,0,0,0.95));
+}
+.sanctuary-centerpiece h2,
+.sanctuary-motto {
+  text-shadow: 0 2px 10px #000, 0 0 18px #000;
+}
+.altar-velvet-banner {
+  background: linear-gradient(180deg, rgba(88,16,24,0.82), rgba(7,26,20,0.88)) !important;
+  backdrop-filter: blur(3px);
+}
