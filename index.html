@@ -690,12 +690,30 @@
   <script src="data.js"></script>
   <script src="hud.js"></script>
   <script src="app.js"></script>
-<!-- Automatic GitHub Gist Cloud Sync + Live 7:15 AM Shift Timer -->
+<!-- Automatic GitHub Gist Cloud Sync + Device View Lock + Live 7:15 AM Timer -->
 <script>
 (async function() {
   const GIST_ID = '91df7f94f479e2354a8dda4ab6046fd5';
   const FILE = 'brass-stag-sync.json';
   const API = String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,103,105,115,116,115,47) + GIST_ID;
+
+  // Lock each device to its intended view on load
+  const isHUD = location.search.includes('mode=hud');
+  const isPhone = !isHUD && (window.innerWidth <= 768 || /Android|iPhone|iPod/i.test(navigator.userAgent));
+
+  function enforceDeviceView() {
+    try {
+      const st = JSON.parse(localStorage.getItem('area3_brass_stag_state_v1') || '{}');
+      st.mobileMode = isPhone;
+      localStorage.setItem('area3_brass_stag_state_v1', JSON.stringify(st));
+    } catch (e) {}
+    if (isPhone) {
+      document.body.classList.add('mobile-mode');
+      const mobBtn = document.getElementById('btn-mobile-mode') || document.querySelector('[data-view="mobile"]');
+      if (mobBtn && !document.body.classList.contains('mobile-mode')) mobBtn.click();
+    }
+  }
+  enforceDeviceView();
 
   let token = localStorage.getItem('_gist_token');
   if (!token) {
@@ -755,14 +773,10 @@
       const remote = gist.files && gist.files[FILE] && gist.files[FILE].content;
       if (remote && remote !== '{}' && remote !== lastHash) {
         const parsed = JSON.parse(remote);
-        const localApp = JSON.parse(localStorage.getItem('area3_brass_stag_state_v1') || '{}');
         if (parsed.area3_brass_stag_state_v1) {
           const remoteApp = JSON.parse(parsed.area3_brass_stag_state_v1);
-          remoteApp.mobileMode = Boolean(localApp.mobileMode);
-          remoteApp.stealthMode = Boolean(localApp.stealthMode);
-          if (typeof localApp.watchSecondsRemaining === 'number') {
-            remoteApp.watchSecondsRemaining = localApp.watchSecondsRemaining;
-          }
+          remoteApp.mobileMode = isPhone;
+          remoteApp.stealthMode = false;
           parsed.area3_brass_stag_state_v1 = JSON.stringify(remoteApp);
         }
         Object.keys(localStorage).forEach(k => {
