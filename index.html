@@ -836,6 +836,16 @@
   setInterval(pullFromGist, 4500);
 })();
 </script>
+<script>
+window.addEventListener('load', () => {
+  if (!location.search.includes('mode=hud') && (window.innerWidth <= 768 || /Android|iPhone|iPod/i.test(navigator.userAgent))) {
+    setTimeout(() => {
+      const btn = [...document.querySelectorAll('button')].find(b => /mobile view/i.test(b.textContent));
+      if (btn) btn.click();
+    }, 150);
+  }
+});
+</script>
 
 </body>
 </html>
