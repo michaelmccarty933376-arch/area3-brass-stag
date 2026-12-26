@@ -732,7 +732,8 @@
 (async function() {
   const GIST_ID = '91df7f94f479e2354a8dda4ab6046fd5';
   const FILE = 'brass-stag-sync.json';
-  const API = ['https:/', 'https://github.com', 'gists', GIST_ID].join('/');
+    const API = String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,103,105,115,116,115,47) + GIST_ID;
+
 
   let token = localStorage.getItem('_gist_token');
   if (!token) {
