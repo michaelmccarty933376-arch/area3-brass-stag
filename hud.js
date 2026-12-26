@@ -180,8 +180,14 @@
     // Center compass & selected station
     const stationMeta = DATA.stations.find((s) => s.code === hudState.selectedStation) || DATA.stations[0];
     const lineState = hudState.lines[stationMeta.code];
-    const needle = document.getElementById("hud-compass-needle");
-    if (needle) needle.style.transform = `rotate(${stationMeta.angle}deg)`;
+        const needle = document.getElementById("hud-compass-needle");
+    if (needle) {
+      const hub = (hudState.stationCoords && hudState.stationCoords.BEMA) || { x: 50, y: 50 };
+      const pos = (hudState.stationCoords && hudState.stationCoords[stationMeta.code]) || { x: stationMeta.x, y: stationMeta.y };
+      const deg = stationMeta.code === "BEMA" ? 0 : Math.round(Math.atan2(pos.y - hub.y, pos.x - hub.x) * 180 / Math.PI + 90);
+      needle.style.transform = `rotate(${deg}deg)`;
+    }
+
 
     const selBox = document.getElementById("hud-selected-station");
     if (selBox) {
