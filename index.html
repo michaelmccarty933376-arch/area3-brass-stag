@@ -727,6 +727,82 @@
     }
   });
 </script>
+<!-- Automatic GitHub Gist Cloud Sync -->
+<script>
+(async function() {
+  const GIST_ID = '91df7f94f479e2354a8dda4ab6046fd5';
+  const FILE = 'brass-stag-sync.json';
+  const API = 'https://' + 'https://github.com' + GIST_ID;
+
+  let token = localStorage.getItem('_gist_token');
+  if (!token) {
+    token = prompt('One-time setup: Paste your GitHub Gist token (ghp_...) to enable auto-sync:');
+    if (token && token.trim()) {
+      token = token.trim();
+      localStorage.setItem('_gist_token', token);
+    } else return;
+  }
+
+  const headers = {
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+
+  function getAppSnapshot() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k !== '_gist_token' && k !== '_gist_last_hash') {
+        data[k] = localStorage.getItem(k);
+      }
+    }
+    return JSON.stringify(data);
+  }
+
+  let lastHash = localStorage.getItem('_gist_last_hash') || getAppSnapshot();
+
+  async function pushToGist(snapshot) {
+    if (!snapshot || snapshot === '{}') return;
+    lastHash = snapshot;
+    localStorage.setItem('_gist_last_hash', snapshot);
+    try {
+      await fetch(API, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ files: { [FILE]: { content: snapshot } } })
+      });
+    } catch (e) {}
+  }
+
+  async function pullFromGist() {
+    try {
+      const res = await fetch(API + '?t=' + Date.now(), { headers });
+      if (!res.ok) return;
+      const gist = await res.json();
+      const remote = gist.files && gist.files[FILE] && gist.files[FILE].content;
+      if (remote && remote !== '{}' && remote !== lastHash) {
+        const parsed = JSON.parse(remote);
+        Object.keys(localStorage).forEach(k => {
+          if (k !== '_gist_token' && k !== '_gist_last_hash') localStorage.removeItem(k);
+        });
+        Object.entries(parsed).forEach(([k, v]) => localStorage.setItem(k, v));
+        localStorage.setItem('_gist_last_hash', remote);
+        location.reload();
+      }
+    } catch (e) {}
+  }
+
+  await pullFromGist();
+
+  setInterval(() => {
+    const current = getAppSnapshot();
+    if (current !== lastHash) pushToGist(current);
+  }, 2000);
+
+  setInterval(pullFromGist, 4000);
+})();
+</script>
   <script src="app.js"></script>
 </body>
 </html>
