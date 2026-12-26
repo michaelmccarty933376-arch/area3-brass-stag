@@ -685,6 +685,18 @@
     <!-- TOAST NOTIFICATIONS -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
   </div>
+<script>
+(function(){
+  const isHUD = location.search.includes('mode=hud');
+  const isPhone = !isHUD && (window.innerWidth <= 768 || /Android|iPhone|iPod/i.test(navigator.userAgent));
+  try {
+    const st = JSON.parse(localStorage.getItem('area3_brass_stag_state_v1') || '{}');
+    st.mobileMode = isPhone;
+    st.stealthMode = false;
+    localStorage.setItem('area3_brass_stag_state_v1', JSON.stringify(st));
+  } catch (e) {}
+})();
+</script>
 
   <!-- Scripts (Offline-safe order) -->
   <script src="data.js"></script>
