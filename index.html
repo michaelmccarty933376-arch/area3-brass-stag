@@ -732,7 +732,7 @@
 (async function() {
   const GIST_ID = '91df7f94f479e2354a8dda4ab6046fd5';
   const FILE = 'brass-stag-sync.json';
-  const API = 'https://' + 'https://github.com' + GIST_ID;
+  const API = ['https:/', 'https://github.com', 'gists', GIST_ID].join('/');
 
   let token = localStorage.getItem('_gist_token');
   if (!token) {
@@ -760,7 +760,7 @@
     return JSON.stringify(data);
   }
 
-  let lastHash = localStorage.getItem('_gist_last_hash') || getAppSnapshot();
+  let lastHash = localStorage.getItem('_gist_last_hash') || '';
 
   async function pushToGist(snapshot) {
     if (!snapshot || snapshot === '{}') return;
@@ -778,7 +778,7 @@
   async function pullFromGist() {
     try {
       const res = await fetch(API + '?t=' + Date.now(), { headers });
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const gist = await res.json();
       const remote = gist.files && gist.files[FILE] && gist.files[FILE].content;
       if (remote && remote !== '{}' && remote !== lastHash) {
@@ -789,11 +789,19 @@
         Object.entries(parsed).forEach(([k, v]) => localStorage.setItem(k, v));
         localStorage.setItem('_gist_last_hash', remote);
         location.reload();
+        return true;
       }
     } catch (e) {}
+    return false;
   }
 
-  await pullFromGist();
+  const updated = await pullFromGist();
+  if (!updated) {
+    const current = getAppSnapshot();
+    if (current && current !== '{}' && current !== lastHash) {
+      await pushToGist(current);
+    }
+  }
 
   setInterval(() => {
     const current = getAppSnapshot();
@@ -803,6 +811,6 @@
   setInterval(pullFromGist, 4000);
 })();
 </script>
-  <script src="app.js"></script>
+  
 </body>
 </html>
