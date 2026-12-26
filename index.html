@@ -783,8 +783,92 @@
       if (!res.ok) return false;
       const gist = await res.json();
       const remote = gist.files && gist.files[FILE] && gist.files[FILE].content;
-      if (remote && remote !== '{}' && remote !== lastHash) {
-        const parsed = JSON.parse(remote);
+<!-- Automatic GitHub Gist Cloud Sync (Zero-Flicker Device Lock) -->
+<script>
+(async function() {
+  const GIST_ID = '91df7f94f479e2354a8dda4ab6046fd5';
+  const FILE = 'brass-stag-sync.json';
+  const API = String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,103,105,116,104,117,98,46,99,111,109,47,103,105,115,116,115,47) + GIST_ID;
+  const isHUD = location.search.includes('mode=hud');
+  const isPhone = !isHUD && (window.innerWidth <= 768 || /Android|iPhone|iPod/i.test(navigator.userAgent));
+
+  // Keep phone in Mobile View & timer ticking to 7:15 AM
+  function keepPhoneMobile() {
+    if (!isPhone) return;
+    const btn = [...document.querySelectorAll('button')].find(b => /mobile view/i.test(b.textContent));
+    if (btn && btn.offsetParent !== null) btn.click();
+  }
+  window.addEventListener('load', () => setTimeout(keepPhoneMobile, 150));
+
+  let token = localStorage.getItem('_gist_token');
+  if (!token) {
+    token = prompt('One-time setup: Paste your GitHub Gist token (ghp_...) to enable auto-sync:');
+    if (token && token.trim()) {
+      token = token.trim();
+      localStorage.setItem('_gist_token', token);
+    } else return;
+  }
+
+  const headers = {
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+
+  function normalizeState(rawStr) {
+    const st = JSON.parse(rawStr || '{}');
+    delete st.mobileMode;
+    delete st.stealthMode;
+    delete st.watchSecondsRemaining;
+    return JSON.stringify(st);
+  }
+
+  function getAppSnapshot() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k === '_gist_token' || k === '_gist_last_hash') continue;
+      if (k === 'area3_brass_stag_state_v1') {
+        try { data[k] = normalizeState(localStorage.getItem(k)); }
+        catch (e) { data[k] = localStorage.getItem(k); }
+      } else {
+        data[k] = localStorage.getItem(k);
+      }
+    }
+    return JSON.stringify(data);
+  }
+
+  let lastHash = localStorage.getItem('_gist_last_hash') || getAppSnapshot();
+
+  async function pushToGist(snapshot) {
+    if (!snapshot || snapshot === '{}') return;
+    lastHash = snapshot;
+    localStorage.setItem('_gist_last_hash', snapshot);
+    try {
+      await fetch(API, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ files: { [FILE]: { content: snapshot } } })
+      });
+    } catch (e) {}
+  }
+
+  async function pullFromGist() {
+    try {
+      const res = await fetch(API + '?t=' + Date.now(), { headers });
+      if (!res.ok) return false;
+      const gist = await res.json();
+      const remoteRaw = gist.files && gist.files[FILE] && gist.files[FILE].content;
+      if (!remoteRaw || remoteRaw === '{}') return false;
+
+      // Normalize remote snapshot the exact same way so identical data NEVER triggers a reload
+      const parsed = JSON.parse(remoteRaw);
+      if (parsed.area3_brass_stag_state_v1) {
+        parsed.area3_brass_stag_state_v1 = normalizeState(parsed.area3_brass_stag_state_v1);
+      }
+      const normalizedRemote = JSON.stringify(parsed);
+
+      if (normalizedRemote !== lastHash) {
         if (parsed.area3_brass_stag_state_v1) {
           const remoteApp = JSON.parse(parsed.area3_brass_stag_state_v1);
           remoteApp.mobileMode = isPhone;
@@ -795,7 +879,7 @@
           if (k !== '_gist_token' && k !== '_gist_last_hash') localStorage.removeItem(k);
         });
         Object.entries(parsed).forEach(([k, v]) => localStorage.setItem(k, v));
-        localStorage.setItem('_gist_last_hash', remote);
+        localStorage.setItem('_gist_last_hash', normalizedRemote);
         location.reload();
         return true;
       }
@@ -803,7 +887,7 @@
     return false;
   }
 
-  // Keep Watch timer ticking accurately to 7:15 AM on all devices
+  // Live 7:15 AM Watch countdown on all devices
   setInterval(() => {
     try {
       const st = JSON.parse(localStorage.getItem('area3_brass_stag_state_v1') || '{}');
@@ -836,16 +920,7 @@
   setInterval(pullFromGist, 4500);
 })();
 </script>
-<script>
-window.addEventListener('load', () => {
-  if (!location.search.includes('mode=hud') && (window.innerWidth <= 768 || /Android|iPhone|iPod/i.test(navigator.userAgent))) {
-    setTimeout(() => {
-      const btn = [...document.querySelectorAll('button')].find(b => /mobile view/i.test(b.textContent));
-      if (btn) btn.click();
-    }, 150);
-  }
-});
-</script>
+
 
 </body>
 </html>
