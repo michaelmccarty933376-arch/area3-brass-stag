@@ -689,44 +689,9 @@
   <!-- Scripts (Offline-safe order) -->
   <script src="data.js"></script>
   <script src="hud.js"></script>
-<!-- Raven Cross-Device Sync -->
-<div id="raven-sync-bar" style="position:fixed;bottom:72px;right:12px;z-index:9999;display:flex;gap:6px;">
-  <button id="export-raven-btn" style="background:#143326;color:#d4af37;border:1px solid #d4af37;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:bold;cursor:pointer;">
-    📤 Copy Sync
-  </button>
-  <button id="import-raven-btn" style="background:#143326;color:#d4af37;border:1px solid #d4af37;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:bold;cursor:pointer;">
-    📥 Paste Sync
-  </button>
-</div>
-<script>
-  document.getElementById('export-raven-btn').addEventListener('click', async () => {
-    const dump = { _exportedAt: Date.now(), storage: {} };
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      dump.storage[k] = localStorage.getItem(k);
-    }
-    const code = 'RAVEN:' + btoa(unescape(encodeURIComponent(JSON.stringify(dump))));
-    try {
-      await navigator.clipboard.writeText(code);
-      alert('Sync code copied! Send it to your laptop and tap "Paste Sync".');
-    } catch {
-      prompt('Copy this sync code:', code);
-    }
-  });
+  <script src="app.js"></script>
 
-  document.getElementById('import-raven-btn').addEventListener('click', () => {
-    const raw = prompt('Paste your RAVEN:... sync code here:');
-    if (!raw || !raw.trim().startsWith('RAVEN:')) return alert('Invalid sync code.');
-    try {
-      const dump = JSON.parse(decodeURIComponent(escape(atob(raw.trim().slice(6)))));
-      localStorage.clear();
-      Object.entries(dump.storage || {}).forEach(([k, v]) => localStorage.setItem(k, v));
-      location.reload();
-    } catch (e) {
-      alert('Could not read sync code: ' + e.message);
-    }
-  });
-</script>
+
 <!-- Automatic GitHub Gist Cloud Sync -->
 <script>
 (async function() {
